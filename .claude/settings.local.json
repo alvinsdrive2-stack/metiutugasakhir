@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(cd \"C:\\\\metiu\\\\spirometri-tb\" && npm run build 2>&1)"
+    ]
+  }
+}

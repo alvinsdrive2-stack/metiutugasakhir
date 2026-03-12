@@ -1,27 +1,463 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    /* Professional Medical Blue Theme */
+    --background: 210 40% 98%;
+    --foreground: 220 25% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 25% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 25% 15%;
+
+    /* Primary - Medical Blue (#007bff -> 211 100% 50%) */
+    --primary: 211 100% 50%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Secondary - Soft Blue */
+    --secondary: 210 100% 97%;
+    --secondary-foreground: 211 100% 35%;
+
+    /* Muted - Light Gray */
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 20% 45%;
+
+    /* Accent - Teal/Cyan */
+    --accent: 187 100% 42%;
+    --accent-foreground: 0 0% 100%;
+
+    /* Destructive - Red Alert */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Warning - Orange */
+    --warning: 38 100% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    /* Success - Green */
+    --success: 160 84% 39%;
+    --success-foreground: 0 0% 100%;
+
+    /* Info - Sky Blue */
+    --info: 199 89% 48%;
+    --info-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 211 100% 50%;
+
+    /* Chart colors */
+    --chart-1: 211 100% 50%;
+    --chart-2: 187 100% 42%;
+    --chart-3: 160 84% 39%;
+    --chart-4: 199 89% 48%;
+    --chart-5: 262 83% 58%;
+
+    --radius: 0.75rem;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* ============================================
+   CSS-BASED EKG/HEARTBEAT ANIMATION
+   ============================================ */
+
+@keyframes ekg-pulse {
+  0% {
+    d: path("M0,50 L20,50 L25,50 L30,20 L35,80 L40,30 L45,70 L50,50 L55,50 L75,50 L80,50 L85,50 L90,50 L100,50");
   }
+  25% {
+    d: path("M0,50 L20,50 L25,50 L30,50 L35,50 L40,50 L45,50 L50,20 L55,80 L60,30 L65,70 L70,50 L75,50 L100,50");
+  }
+  50% {
+    d: path("M0,50 L20,50 L25,20 L30,80 L35,30 L40,70 L45,50 L50,50 L55,50 L60,50 L65,50 L70,50 L75,50 L100,50");
+  }
+  75% {
+    d: path("M0,50 L25,50 L30,50 L35,50 L40,50 L45,50 L50,50 L55,50 L60,20 L65,80 L70,30 L75,70 L80,50 L100,50");
+  }
+  100% {
+    d: path("M0,50 L20,50 L25,50 L30,20 L35,80 L40,30 L45,70 L50,50 L55,50 L75,50 L80,50 L85,50 L90,50 L100,50");
+  }
+}
+
+/* EKG Line Animation using background */
+.ekg-line-animated {
+  position: relative;
+  height: 60px;
+  background: linear-gradient(180deg,
+    rgba(0, 123, 255, 0.02) 0%,
+    rgba(0, 123, 255, 0.05) 50%,
+    rgba(0, 123, 255, 0.02) 100%
+  );
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.ekg-line-animated::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 300%;
+  height: 100%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 60' preserveAspectRatio='none'%3E%3Cpath d='M0,30 L50,30 L60,30 L70,10 L80,50 L90,15 L100,45 L110,30 L130,30 L140,30 L150,30 L160,30 L180,30 L190,10 L200,50 L210,15 L220,45 L230,30 L250,30 L260,30 L270,30 L280,30 L300,30 L310,30 L320,10 L330,50 L340,15 L350,45 L360,30 L380,30 L390,30 L400,30 L410,30 L430,30 L440,10 L450,50 L460,15 L470,45 L480,30 L500,30 L510,30 L520,30 L530,30 L550,30 L560,10 L570,50 L580,15 L590,45 L600,30' stroke='%23007bff' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-x;
+  background-size: 300px 60px;
+  animation: ekg-scroll 2s linear infinite;
+  filter: drop-shadow(0 0 8px rgba(0, 123, 255, 0.6));
+}
+
+@keyframes ekg-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-300px); }
+}
+
+/* Heartbeat pulse animation */
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  10% { transform: scale(1.15); }
+  20% { transform: scale(1); }
+  30% { transform: scale(1.1); }
+  40% { transform: scale(1); }
+}
+
+@keyframes heartbeat-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(0, 123, 255, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(0, 123, 255, 0.6), 0 0 60px rgba(0, 123, 255, 0.3);
+  }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+@keyframes float-organic {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-15px) rotate(1deg); }
+  75% { transform: translateY(10px) rotate(-1deg); }
+}
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes shimmer-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes breathe-scale {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.02); opacity: 1; }
+}
+
+@keyframes blood-flow {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 200% 0%; }
+}
+
+/* Animation utilities */
+.animate-heartbeat { animation: heartbeat 1.2s ease-in-out infinite; }
+.animate-heartbeat-glow { animation: heartbeat-glow 1.2s ease-in-out infinite; }
+.animate-pulse-ring { animation: pulse-ring 2s ease-out infinite; }
+.animate-float { animation: float-organic 8s ease-in-out infinite; }
+.animate-gradient { animation: gradient-shift 6s ease infinite; background-size: 200% 200%; }
+.animate-slide-up { animation: slide-up 0.6s ease-out forwards; }
+.animate-fade-in { animation: fade-in 0.4s ease-out forwards; }
+.animate-shimmer { animation: shimmer-slide 2.5s ease-in-out infinite; }
+.animate-breathe { animation: breathe-scale 4s ease-in-out infinite; }
+.animate-blood-flow { animation: blood-flow 3s linear infinite; }
+
+/* Stagger delays */
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+.delay-700 { animation-delay: 700ms; }
+.delay-1000 { animation-delay: 1000ms; }
+
+/* ============================================
+   PARALLAX EFFECTS
+   ============================================ */
+
+.parallax-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.parallax-bg {
+  position: absolute;
+  top: -20%;
+  left: -10%;
+  width: 120%;
+  height: 140%;
+  background-size: cover;
+  background-position: center;
+  will-change: transform;
+  z-index: 0;
+}
+
+.parallax-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================
+   MEDICAL GRADIENTS
+   ============================================ */
+
+.bg-medical-gradient {
+  background: linear-gradient(135deg,
+    hsl(211 100% 98%) 0%,
+    hsl(210 100% 97%) 50%,
+    hsl(187 100% 97%) 100%
+  );
+}
+
+.bg-vital-gradient {
+  background: linear-gradient(135deg,
+    hsl(211 100% 50%) 0%,
+    hsl(187 100% 42%) 100%
+  );
+}
+
+.bg-hero-gradient {
+  background: linear-gradient(135deg,
+    rgba(0, 123, 255, 0.03) 0%,
+    rgba(0, 255, 213, 0.02) 50%,
+    rgba(0, 123, 255, 0.03) 100%
+  );
+}
+
+.bg-pulse-line {
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(0, 123, 255, 0.1) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: blood-flow 2s linear infinite;
+}
+
+/* Mesh gradient background */
+.bg-mesh {
+  background:
+    radial-gradient(at 20% 30%, hsl(211 100% 50% / 0.08) 0px, transparent 50%),
+    radial-gradient(at 80% 20%, hsl(187 100% 42% / 0.06) 0px, transparent 50%),
+    radial-gradient(at 40% 80%, hsl(160 84% 39% / 0.05) 0px, transparent 50%),
+    radial-gradient(at 90% 90%, hsl(211 100% 50% / 0.08) 0px, transparent 50%);
+}
+
+/* ============================================
+   GLASS MORPHISM
+   ============================================ */
+
+.glass {
+  background: hsl(0 0% 100% / 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid hsl(0 0% 100% / 0.3);
+}
+
+.glass-card {
+  background: linear-gradient(
+    135deg,
+    hsl(0 0% 100% / 0.95) 0%,
+    hsl(0 0% 100% / 0.85) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid hsl(214 32% 91% / 0.8);
+  box-shadow:
+    0 4px 24px hsl(211 100% 50% / 0.08),
+    0 1px 2px hsl(220 25% 15% / 0.04);
+}
+
+.glass-blue {
+  background: linear-gradient(
+    135deg,
+    hsl(211 100% 50% / 0.1) 0%,
+    hsl(187 100% 42% / 0.05) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid hsl(211 100% 50% / 0.2);
+}
+
+/* ============================================
+   COMPONENT STYLES
+   ============================================ */
+
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)));
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 48px hsl(211 100% 50% / 0.15);
+}
+
+/* ============================================
+   VITAL SIGNS MONITOR STYLE
+   ============================================ */
+
+.vital-monitor {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: linear-gradient(180deg,
+    hsl(211 100% 50% / 0.02) 0%,
+    hsl(0 0% 100%) 100%
+  );
+}
+
+.vital-monitor::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 60px hsl(211 100% 50% / 0.05);
+  pointer-events: none;
+}
+
+/* ============================================
+   BUTTON ENHANCEMENTS
+   ============================================ */
+
+.btn-primary-glow {
+  background: linear-gradient(135deg, hsl(211 100% 50%) 0%, hsl(211 100% 45%) 100%);
+  box-shadow: 0 4px 20px hsl(211 100% 50% / 0.35);
+  transition: all 0.3s ease;
+}
+
+.btn-primary-glow:hover {
+  box-shadow: 0 8px 30px hsl(211 100% 50% / 0.45);
+  transform: translateY(-2px);
+}
+
+.btn-accent-glow {
+  background: linear-gradient(135deg, hsl(187 100% 42%) 0%, hsl(187 100% 38%) 100%);
+  box-shadow: 0 4px 20px hsl(187 100% 42% / 0.35);
+}
+
+.btn-accent-glow:hover {
+  box-shadow: 0 8px 30px hsl(187 100% 42% / 0.45);
+  transform: translateY(-2px);
+}
+
+/* ============================================
+   FORM STYLES
+   ============================================ */
+
+.input-medical {
+  transition: all 0.2s ease;
+  border: 2px solid hsl(var(--border));
+}
+
+.input-medical:focus {
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 4px hsl(var(--primary) / 0.1);
+}
+
+/* ============================================
+   CUSTOM SCROLLBAR
+   ============================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, hsl(var(--primary) / 0.4), hsl(var(--primary) / 0.3));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, hsl(var(--primary) / 0.6), hsl(var(--primary) / 0.5));
+}
+
+/* ============================================
+   PRINT STYLES
+   ============================================ */
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white !important; }
+  .glass, .glass-card { background: white !important; backdrop-filter: none !important; }
+  .parallax-bg { display: none !important; }
+}
+
+/* ============================================
+   LUNGS DECORATION
+   ============================================ */
+
+.lungs-decoration {
+  position: absolute;
+  right: -5%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 45%;
+  max-width: 500px;
+  opacity: 0.08;
+  pointer-events: none;
+  filter: blur(1px);
+}
+
+.lungs-decoration-animated {
+  animation: breathe-scale 4s ease-in-out infinite;
+}
+
+/* Blood vessel pattern */
+.vessel-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10,50 Q30,30 50,50 T90,50' stroke='%23007bff' stroke-width='0.5' fill='none' opacity='0.1'/%3E%3Cpath d='M50,10 Q50,30 50,50 T50,90' stroke='%23007bff' stroke-width='0.5' fill='none' opacity='0.1'/%3E%3C/svg%3E");
+  background-size: 100px 100px;
+}
+
+/* Medical cross pattern */
+.medical-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20,5 L20,35 M5,20 L35,20' stroke='%23007bff' stroke-width='1' fill='none' opacity='0.03'/%3E%3C/svg%3E");
+  background-size: 40px 40px;
 }
